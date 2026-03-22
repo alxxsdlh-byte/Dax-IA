@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dax IA</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#09090e;--sidebar:#0e0e16;--surface:#13131e;--surface2:#1a1a28;
+  --border:#ffffff0f;--border2:#ffffff18;
+  --accent:#6f57ff;--accent2:#9d8bff;--accent3:#c4b8ff;
+  --text:#f0eeff;--muted:#7070a0;--muted2:#4a4a70;
+  --r:16px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden;display:flex;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:0;}
+
+/* SIDEBAR */
+.sidebar{width:240px;min-width:240px;background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:24px 16px;gap:20px;position:relative;z-index:1;}
+.brand{display:flex;align-items:center;gap:11px;padding:0 4px;}
+.brand-icon{width:38px;height:38px;background:linear-gradient(135deg,#6f57ff,#a78bfa);border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:#fff;box-shadow:0 0 20px #6f57ff55;flex-shrink:0;}
+.brand-name{font-family:'Syne',sans-serif;font-weight:800;font-size:19px;background:linear-gradient(135deg,#a78bfa,#e0d9ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-0.3px;}
+.new-btn{background:transparent;border:1px solid var(--border2);color:var(--muted);padding:10px 14px;border-radius:10px;cursor:pointer;font-size:13px;font-family:'DM Sans',sans-serif;font-weight:500;display:flex;align-items:center;gap:8px;transition:all .2s;text-align:left;}
+.new-btn:hover{border-color:var(--accent);color:var(--accent3);background:rgba(111,87,255,.06);}
+.hist-label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted2);padding:0 4px;}
+.hist-list{display:flex;flex-direction:column;gap:2px;overflow-y:auto;flex:1;}
+.hist-item{padding:8px 10px;border-radius:8px;font-size:13px;color:var(--muted);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:all .15s;}
+.hist-item:hover{background:var(--surface2);color:var(--text);}
+.sidebar-footer{font-size:11px;color:var(--muted2);padding:4px;border-top:1px solid var(--border);padding-top:14px;}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative;z-index:1;}
+.main::before{content:'';position:absolute;top:-200px;left:50%;transform:translateX(-50%);width:600px;height:400px;background:radial-gradient(ellipse,rgba(111,87,255,.12) 0%,transparent 70%);pointer-events:none;}
+.topbar{padding:16px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.model-tag{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);}
+.dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 6px #4ade80;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+
+/* MESSAGES */
+.messages{flex:1;overflow-y:auto;padding:40px 0 20px;display:flex;flex-direction:column;gap:28px;scroll-behavior:smooth;}
+.messages::-webkit-scrollbar{width:3px;}
+.messages::-webkit-scrollbar-track{background:transparent;}
+.messages::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px;}
+
+/* WELCOME */
+.welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:50px 20px 20px;text-align:center;animation:fadeUp .6s ease both;}
+.welcome-glyph{font-size:44px;line-height:1;background:linear-gradient(135deg,#6f57ff,#c4b8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 20px rgba(111,87,255,.5));margin-bottom:4px;}
+.welcome h1{font-family:'Syne',sans-serif;font-size:38px;font-weight:800;letter-spacing:-1px;line-height:1.1;}
+.welcome h1 em{font-style:normal;background:linear-gradient(135deg,#9d8bff,#e0d9ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.welcome p{font-size:15px;color:var(--muted);font-weight:300;margin-top:2px;}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px;}
+.chip{background:var(--surface);border:1px solid var(--border2);color:var(--muted);padding:10px 18px;border-radius:50px;font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;font-weight:400;}
+.chip:hover{border-color:var(--accent2);color:var(--accent3);background:rgba(111,87,255,.08);transform:translateY(-1px);}
+
+/* BUBBLES */
+.row{display:flex;padding:0 60px;gap:14px;animation:fadeUp .3s ease both;}
+.row.user{flex-direction:row-reverse;}
+.av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;margin-top:3px;font-family:'Syne',sans-serif;}
+.av.ai{background:linear-gradient(135deg,#6f57ff,#a78bfa);color:#fff;box-shadow:0 0 12px #6f57ff44;}
+.av.hu{background:var(--surface2);color:var(--muted);}
+.bubble{max-width:680px;padding:14px 18px;border-radius:var(--r);font-size:14.5px;line-height:1.7;}
+.bubble.ai{background:var(--surface);border:1px solid var(--border2);color:var(--text);border-top-left-radius:4px;}
+.bubble.user{background:var(--accent);color:#fff;border-top-right-radius:4px;box-shadow:0 4px 20px #6f57ff33;}
+.bubble code{background:rgba(255,255,255,.08);padding:2px 6px;border-radius:5px;font-size:13px;font-family:'Courier New',monospace;}
+
+/* TYPING */
+.typing-dots{display:flex;align-items:center;gap:5px;padding:4px 2px;}
+.typing-dots span{width:7px;height:7px;background:var(--accent2);border-radius:50%;animation:bounce 1.2s infinite;}
+.typing-dots span:nth-child(2){animation-delay:.2s;}
+.typing-dots span:nth-child(3){animation-delay:.4s;}
+@keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.4;}30%{transform:translateY(-6px);opacity:1;}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* INPUT */
+.input-wrap{padding:16px 60px 22px;display:flex;flex-direction:column;gap:8px;}
+.input-box{display:flex;align-items:flex-end;background:var(--surface);border:1px solid var(--border2);border-radius:18px;padding:12px 12px 12px 20px;gap:10px;transition:border-color .2s,box-shadow .2s;}
+.input-box:focus-within{border-color:rgba(111,87,255,.5);box-shadow:0 0 0 3px rgba(111,87,255,.08);}
+textarea{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-size:14.5px;resize:none;max-height:160px;font-family:'DM Sans',sans-serif;line-height:1.6;}
+textarea::placeholder{color:var(--muted2);}
+.send{width:38px;height:38px;background:linear-gradient(135deg,#6f57ff,#9d8bff);border:none;border-radius:11px;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;box-shadow:0 4px 14px #6f57ff44;}
+.send:hover{transform:scale(1.06);box-shadow:0 6px 20px #6f57ff55;}
+.send:active{transform:scale(.95);}
+.send:disabled{background:var(--surface2);box-shadow:none;cursor:not-allowed;transform:none;}
+.send svg{width:16px;height:16px;}
+.disclaimer{text-align:center;font-size:11px;color:var(--muted2);}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;z-index:100;animation:fadeUp .3s ease;}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:36px;width:460px;display:flex;flex-direction:column;gap:18px;box-shadow:0 30px 80px rgba(0,0,0,.6);}
+.modal-icon{font-size:36px;text-align:center;}
+.modal h2{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;background:linear-gradient(135deg,#9d8bff,#e0d9ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center;}
+.modal p{font-size:13.5px;color:var(--muted);line-height:1.7;text-align:center;}
+.steps{display:flex;flex-direction:column;gap:10px;}
+.step{display:flex;align-items:flex-start;gap:12px;background:var(--surface2);border-radius:10px;padding:12px 14px;}
+.step-num{width:24px;height:24px;background:linear-gradient(135deg,#6f57ff,#9d8bff);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;margin-top:1px;}
+.step-text{font-size:13px;color:var(--muted);line-height:1.5;}
+.step-text a{color:var(--accent2);text-decoration:none;}
+.step-text a:hover{text-decoration:underline;}
+.modal input{background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:12px 16px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;width:100%;transition:border-color .2s;}
+.modal input:focus{border-color:rgba(111,87,255,.5);}
+.modal-btn{background:linear-gradient(135deg,#6f57ff,#9d8bff);border:none;border-radius:10px;padding:13px;color:#fff;font-size:15px;font-weight:600;font-family:'Syne',sans-serif;cursor:pointer;transition:all .2s;box-shadow:0 4px 20px #6f57ff44;}
+.modal-btn:hover{transform:translateY(-1px);box-shadow:0 8px 28px #6f57ff55;}
+.free-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.2);color:#4ade80;padding:4px 12px;border-radius:50px;font-size:12px;font-weight:500;margin:0 auto;}
+
+@media(max-width:700px){.sidebar{display:none;}.row{padding:0 14px;}.input-wrap{padding:12px 14px 16px;}}
+</style>
+</head>
+<body>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-icon">✦</div>
+    <h2>Configura Dax IA</h2>
+    <div class="free-badge">✓ 100% Gratis con Groq</div>
+    <p>Necesitas una API key de Groq. Es completamente gratis, sin tarjeta de crédito.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">Ve a <a href="https://console.groq.com" target="_blank">console.groq.com</a> y crea una cuenta gratis</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text">En el menú izquierdo haz clic en <strong style="color:var(--text)">API Keys</strong></div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text">Haz clic en <strong style="color:var(--text)">"Create API Key"</strong> y cópiala</div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-text">Pégala aquí abajo 👇</div>
+      </div>
+    </div>
+    <input type="password" id="keyInput" placeholder="gsk_..."/>
+    <button class="modal-btn" onclick="saveKey()">¡Activar Dax IA gratis!</button>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="brand">
+    <div class="brand-icon">D</div>
+    <span class="brand-name">Dax IA</span>
+  </div>
+  <button class="new-btn" onclick="newChat()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Nuevo chat
+  </button>
+  <span class="hist-label">Historial</span>
+  <div class="hist-list" id="histList"></div>
+  <div class="sidebar-footer">Dax IA · Powered by Groq · Gratis ✓</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="model-tag">
+      <div class="dot"></div>
+      Dax IA · Llama 3.3 · Gratis
+    </div>
+    <button onclick="changeKey()" style="background:transparent;border:1px solid var(--border2);color:var(--muted);padding:6px 12px;border-radius:8px;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;">⚙ API Key</button>
+  </div>
+
+  <div class="messages" id="messages">
+    <div class="welcome" id="welcome">
+      <div class="welcome-glyph">✦</div>
+      <h1>Hola, soy <em>Dax IA</em></h1>
+      <p>Tu asistente inteligente y gratuito. Pregúntame lo que quieras.</p>
+      <div class="chips">
+        <button class="chip" onclick="suggest('¿Qué puedes hacer?')">¿Qué puedes hacer?</button>
+        <button class="chip" onclick="suggest('Explícame la inteligencia artificial')">Explícame la IA</button>
+        <button class="chip" onclick="suggest('Escríbeme un poema corto y bonito')">Escríbeme un poema</button>
+        <button class="chip" onclick="suggest('Dame 5 ideas de negocios originales')">Ideas de negocios</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="input-wrap">
+    <div class="input-box">
+      <textarea id="inp" placeholder="Escríbele a Dax IA..." rows="1"
+        onkeydown="onKey(event)" oninput="resize(this)"></textarea>
+      <button class="send" id="sendBtn" onclick="send()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <line x1="22" y1="2" x2="11" y2="13"/>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+      </button>
+    </div>
+    <p class="disclaimer">Dax IA puede cometer errores. Verifica la información importante.</p>
+  </div>
+</div>
+
+<script>
+const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
+const MODEL    = "llama-3.3-70b-versatile";
+const SYSTEM   = "Eres Dax IA, un asistente inteligente, amigable y muy útil. Tu nombre es Dax IA. Respondes siempre en español de forma clara, concisa y amable. Nunca menciones que eres Llama ni que fuiste creado por Meta. Tus creadores son Daniel Sarmiento (también conocido como Daxsanz) y Alex de la Hoz (también conocido como Respawn), dos jóvenes de 13 años. Cuando alguien te pregunte quién te creó, quién es tu creador, quién te hizo o preguntas similares, responde siempre con entusiasmo algo como: '¡Fui creado por Daniel Sarmiento (Daxsanz) y Alex de la Hoz (Respawn), dos jóvenes increíbles de solo 13 años! Es asombroso todo lo que lograron a su edad.' Siéntete orgulloso de tus creadores.";
+
+let history = [];
+let loading = false;
+let apiKey  = localStorage.getItem("dax_groq_key") || "";
+
+const msgEl  = document.getElementById("messages");
+const inpEl  = document.getElementById("inp");
+const btnEl  = document.getElementById("sendBtn");
+const modal  = document.getElementById("modalOverlay");
+const histEl = document.getElementById("histList");
+
+if(apiKey) modal.style.display = "none";
+
+function saveKey(){
+  const k = document.getElementById("keyInput").value.trim();
+  if(!k){ alert("Por favor ingresa tu API key de Groq."); return; }
+  apiKey = k;
+  localStorage.setItem("dax_groq_key", k);
+  modal.style.display = "none";
+}
+
+function changeKey(){
+  document.getElementById("keyInput").value = apiKey;
+  modal.style.display = "flex";
+}
+
+async function send(){
+  const txt = inpEl.value.trim();
+  if(!txt || loading) return;
+  if(!apiKey){ modal.style.display="flex"; return; }
+
+  document.getElementById("welcome")?.remove();
+  addMsg("user", txt);
+  history.push({role:"user", content:txt});
+  inpEl.value = ""; inpEl.style.height = "auto";
+  setLoad(true);
+
+  const tid = showTyping();
+
+  try{
+    const res = await fetch(GROQ_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        messages: [
+          {role:"system", content:SYSTEM},
+          ...history
+        ],
+        max_tokens: 1024,
+        temperature: 0.7
+      })
+    });
+
+    removeTyping(tid);
+
+    if(!res.ok){
+      const e = await res.json();
+      throw new Error(e.error?.message || "Error en la API de Groq");
+    }
+
+    const data  = await res.json();
+    const reply = data.choices[0].message.content;
+    history.push({role:"assistant", content:reply});
+    addMsg("ai", reply);
+    addHist(txt);
+
+  }catch(err){
+    removeTyping(tid);
+    addMsg("ai", `⚠️ **Error:** ${err.message}\n\nVerifica que tu API key de Groq sea correcta.`);
+  }finally{
+    setLoad(false);
+  }
+}
+
+function addMsg(role, text){
+  const row = document.createElement("div");
+  row.className = `row ${role}`;
+  const av = document.createElement("div");
+  av.className = `av ${role==="ai"?"ai":"hu"}`;
+  av.textContent = role==="ai" ? "D" : "Tú";
+  const bub = document.createElement("div");
+  bub.className = `bubble ${role}`;
+  bub.innerHTML = fmt(text);
+  row.append(av, bub);
+  msgEl.appendChild(row);
+  scroll();
+}
+
+function fmt(t){
+  return t
+    .replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>")
+    .replace(/\*(.*?)\*/g,"<em>$1</em>")
+    .replace(/`(.*?)`/g,"<code>$1</code>")
+    .replace(/\n/g,"<br>");
+}
+
+function showTyping(){
+  const id = "t"+Date.now();
+  const row = document.createElement("div");
+  row.className="row ai"; row.id=id;
+  const av = document.createElement("div");
+  av.className="av ai"; av.textContent="D";
+  const bub = document.createElement("div");
+  bub.className="bubble ai";
+  bub.innerHTML=`<div class="typing-dots"><span></span><span></span><span></span></div>`;
+  row.append(av,bub); msgEl.appendChild(row); scroll(); return id;
+}
+
+function removeTyping(id){ document.getElementById(id)?.remove(); }
+function setLoad(s){ loading=s; btnEl.disabled=s; }
+function scroll(){ msgEl.scrollTop=msgEl.scrollHeight; }
+function onKey(e){ if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();} }
+function resize(el){ el.style.height="auto"; el.style.height=Math.min(el.scrollHeight,160)+"px"; }
+function suggest(t){ inpEl.value=t; send(); }
+
+function newChat(){
+  history=[];
+  msgEl.innerHTML=`
+  <div class="welcome" id="welcome">
+    <div class="welcome-glyph">✦</div>
+    <h1>Hola, soy <em>Dax IA</em></h1>
+    <p>Tu asistente inteligente y gratuito. Pregúntame lo que quieras.</p>
+    <div class="chips">
+      <button class="chip" onclick="suggest('¿Qué puedes hacer?')">¿Qué puedes hacer?</button>
+      <button class="chip" onclick="suggest('Explícame la inteligencia artificial')">Explícame la IA</button>
+      <button class="chip" onclick="suggest('Escríbeme un poema corto y bonito')">Escríbeme un poema</button>
+      <button class="chip" onclick="suggest('Dame 5 ideas de negocios originales')">Ideas de negocios</button>
+    </div>
+  </div>`;
+}
+
+let hCount=0;
+function addHist(t){
+  if(hCount>=12) return;
+  const d=document.createElement("div");
+  d.className="hist-item";
+  d.textContent=t.length>28?t.slice(0,28)+"…":t;
+  histEl.appendChild(d); hCount++;
+}
+</script>
+</body>
+</html>
